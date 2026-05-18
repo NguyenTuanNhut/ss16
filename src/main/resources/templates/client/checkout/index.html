@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thanh toán - Mini E-Commerce</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background-color: #f8f9fa; font-family: 'Segoe UI', sans-serif; }
+        .navbar { background: linear-gradient(135deg, #007bff, #0056b3); }
+        .container { max-width: 1000px; margin-top: 30px; }
+        .section-card { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .section-title { color: #007bff; font-weight: 700; margin-bottom: 20px; font-size: 1.2rem; }
+        .form-control, .form-select { border-radius: 5px; border: 1px solid #ddd; }
+        .form-control:focus, .form-select:focus { border-color: #007bff; box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25); }
+        .btn-primary { background-color: #007bff; }
+        .btn-primary:hover { background-color: #0056b3; }
+        .order-summary { background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 15px; }
+        .order-item { display: flex; justify-content: space-between; padding: 8px 0; }
+        .total-row { border-top: 2px solid #007bff; padding-top: 15px; font-weight: 700; font-size: 1.1rem; }
+        .alert { border-radius: 5px; }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/shop">
+            <i class="fas fa-store"></i> Mini E-Shop
+        </a>
+    </div>
+</nav>
+
+<div class="container">
+    <!-- Flash Messages -->
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show">
+        <i class="fas fa-check-circle"></i> <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show">
+        <i class="fas fa-exclamation-circle"></i> <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <h2 class="mb-4"><i class="fas fa-clipboard"></i> Thanh toán</h2>
+
+    <div class="row">
+        <!-- Checkout Form -->
+        <div class="col-md-8">
+            <!-- Order Summary -->
+            <div class="section-card">
+                <h5 class="section-title"><i class="fas fa-box"></i> Chi tiết đơn hàng</h5>
+                <div class="order-summary">
+                    <div th:each="item : ${cart}" class="order-item">
+                            <span>
+                                <strong th:text="${item.productName}"></strong>
+                                <small class="text-muted">(x<span th:text="${item.quantity}"></span>)</small>
+                            </span>
+                        <span th:text="'₫' + ${#numbers.formatDecimal(item.subtotal, 0, 'COMMA')}"></span>
+                    </div>
+                    <div class="order-item total-row">
+                        <span>Tổng cộng:</span>
+                        <span th:text="'₫' + ${#numbers.formatDecimal(totalPrice, 0, 'COMMA')}"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Checkout Form -->
+            <div class="section-card">
+                <h5 class="section-title"><i class="fas fa-user"></i> Thông tin khách hàng</h5>
+                <form th:action="@{/checkout/process}" th:object="${checkoutRequest}" method="post">
+                    <!-- Tên khách hàng -->
+                    <div class="mb-3">
+                        <label for="fullName" class="form-label">
+                            <i class="fas fa-user"></i> Tên khách hàng <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="fullName" th:field="*{fullName}"
+                               placeholder="Nhập tên đầy đủ" required>
+                        <small class="text-danger" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></small>
+                    </div>
+
+                    <!-- Email -->
+                    <div class="mb-3">
+                        <label for="email" class="form-label">
+                            <i class="fas fa-envelope"></i> Email <span class="text-danger">*</span>
+                        </label>
+                        <input type="email" class="form-control" id="email" th:field="*{email}"
+                               placeholder="example@email.com" required>
+                        <small class="text-danger" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></small>
+                    </div>
+
+                    <!-- Số điện thoại -->
+                    <div class="mb-3">
+                        <label for="phone" class="form-label">
+                            <i class="fas fa-phone"></i> Số điện thoại <span class="text-danger">*</span>
+                        </label>
+                        <input type="tel" class="form-control" id="phone" th:field="*{phone}"
+                               placeholder="0912345678" pattern="\d{10,11}" required>
+                        <small class="text-danger" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></small>
+                    </div>
+
+                    <!-- Địa chỉ -->
+                    <div class="mb-3">
+                        <label for="address" class="form-label">
+                            <i class="fas fa-map-marker-alt"></i> Địa chỉ <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="address" th:field="*{address}"
+                               placeholder="Số nhà, đường phố..." required>
+                        <small class="text-danger" th:if="${#fields.hasErrors('address')}" th:errors="*{address}"></small>
+                    </div>
+
+                    <!-- Thành phố -->
+                    <div class="mb-3">
+                        <label for="city" class="form-label">
+                            <i class="fas fa-city"></i> Thành phố <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="city" th:field="*{city}"
+                               placeholder="Ví dụ: Hồ Chí Minh" required>
+                        <small class="text-danger" th:if="${#fields.hasErrors('city')}" th:errors="*{city}"></small>
+                    </div>
+
+                    <!-- Quận/Huyện -->
+                    <div class="mb-3">
+                        <label for="district" class="form-label">
+                            <i class="fas fa-building"></i> Quận/Huyện <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="district" th:field="*{district}"
+                               placeholder="Ví dụ: Quận 1" required>
+                        <small class="text-danger" th:if="${#fields.hasErrors('district')}" th:errors="*{district}"></small>
+                    </div>
+
+                    <!-- Submit Buttons -->
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-check-circle"></i> Xác nhận đặt hàng
+                        </button>
+                        <a href="/cart" class="btn btn-outline-secondary btn-lg">
+                            <i class="fas fa-arrow-left"></i> Quay lại giỏ hàng
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Order Summary Sidebar -->
+        <div class="col-md-4">
+            <div class="section-card sticky-top" style="top: 100px;">
+                <h5 class="section-title"><i class="fas fa-receipt"></i> Tóm tắt đơn hàng</h5>
+
+                <div class="order-summary">
+                    <div th:each="item : ${cart}" class="order-item">
+                            <span>
+                                <small th:text="${item.productName}"></small>
+                            </span>
+                        <span class="small" th:text="'₫' + ${#numbers.formatDecimal(item.subtotal, 0, 'COMMA')}"></span>
+                    </div>
+                </div>
+
+                <div class="order-summary mb-3">
+                    <div class="order-item">
+                        <span>Tạm tính:</span>
+                        <strong th:text="'₫' + ${#numbers.formatDecimal(totalPrice, 0, 'COMMA')}"></strong>
+                    </div>
+                    <div class="order-item">
+                        <span>Vận chuyển:</span>
+                        <strong>Miễn phí</strong>
+                    </div>
+                    <div class="order-item total-row">
+                        <span>Tổng:</span>
+                        <strong th:text="'₫' + ${#numbers.formatDecimal(totalPrice, 0, 'COMMA')}"></strong>
+                    </div>
+                </div>
+
+                <div class="alert alert-info mb-0">
+                    <i class="fas fa-lock"></i> Thanh toán an toàn được bảo mật
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="bg-dark text-white mt-5 py-4">
+    <div class="container text-center">
+        <p>&copy; 2024 Mini E-Commerce. All rights reserved.</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
